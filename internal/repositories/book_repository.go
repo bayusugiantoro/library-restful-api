@@ -31,9 +31,19 @@ func (r *BookRepository) Create(book *models.Book) error {
 }
 
 func (r *BookRepository) Update(book *models.Book) error {
+	// Check if book exists first
+	var existingBook models.Book
+	if err := r.DB.First(&existingBook, book.ID).Error; err != nil {
+		return err
+	}
 	return r.DB.Save(book).Error
 }
 
 func (r *BookRepository) Delete(id uint) error {
-	return r.DB.Unscoped().Delete(&models.Book{}, id).Error
+	// Check if book exists first
+	var book models.Book
+	if err := r.DB.First(&book, id).Error; err != nil {
+		return err
+	}
+	return r.DB.Unscoped().Delete(&book).Error
 }

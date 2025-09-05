@@ -133,8 +133,8 @@ func (bc *BorrowController) CreateBorrow(c *gin.Context) {
 			utils.JSONError(c, http.StatusConflict, "you are borrowing the same book and have not returned it")
 			return
 		}
-		if err.Error() == "empty book stock" {
-			utils.JSONError(c, http.StatusConflict, "empty book stock")
+		if err.Error() == "stock not found" {
+			utils.JSONError(c, http.StatusConflict, "Stok buku kosong")
 			return
 		}
 		if _, ok := err.(*utils.ValidationError); ok {

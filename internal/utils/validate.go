@@ -49,15 +49,19 @@ func ValidateISBN(isbn string) bool {
 	isbn = strings.ReplaceAll(isbn, " ", "")
 	isbn = strings.ReplaceAll(isbn, "-", "")
 	
-	if len(isbn) == 10 {
-		return validateISBN10(isbn)
+	// Validasi sederhana: hanya 10-13 digit numerik
+	if len(isbn) < 10 || len(isbn) > 13 {
+		return false
 	}
 	
-	if len(isbn) == 13 {
-		return validateISBN13(isbn)
+	// Cek apakah semua karakter adalah digit
+	for _, char := range isbn {
+		if char < '0' || char > '9' {
+			return false
+		}
 	}
 	
-	return false
+	return true
 }
 
 func validateISBN10(isbn string) bool {
@@ -117,11 +121,12 @@ func validateISBN13(isbn string) bool {
 
 func ValidateBookYear(year int) bool {
 	currentYear := time.Now().Year()
-	return year >= 1000 && year <= currentYear+1
+	// Lebih ketat: minimal tahun 1900, maksimal tahun sekarang + 1
+	return year >= 1900 && year <= currentYear+1
 }
 
 func ValidateBookStock(stok int) bool {
-	return stok >= 0
+	return stok >= 1 // Minimal 1 untuk membuat buku baru
 }
 
 func ValidateBorrowDays(days int) bool {
@@ -196,7 +201,7 @@ func ParseValidationError(err error) string {
 			case "isbn":
 				return "invalid ISBN format"
 			case "book_year":
-				return "nvalid financial year"
+				return "invalid book year"
 			case "book_stock":
 				return "invalid book stock"
 			case "borrow_days":
